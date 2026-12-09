@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendEase — Student Attendance Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-white border-b border-slate-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5">
+            <div class="bg-brand-600 text-white p-2 rounded-xl shadow-sm">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight text-slate-900">AttendEase</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+            <div>
+                <!-- Logo Area -->
+                <div class="p-6 flex items-center justify-between border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-tight text-slate-900 leading-none">AttendEase</h1>
+                            <p class="text-xs text-slate-400 mt-1 font-medium">Academic Portal</p>
+                        </div>
+                    </div>
+                    <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-brand-50 text-brand-700">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        Dashboard
+                    </button>
+                    <button onclick="switchTab('mark')" data-tab="mark" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        Mark Attendance
+                    </button>
+                    <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        Analytics & Reports
+                    </button>
+                    <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        Student Directory
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-slate-100 space-y-3">
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/75">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-1">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        Auto-Save Enabled
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">All records are saved automatically in your browser storage.</p>
+                </div>
+                <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-200 hover:border-rose-200 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Sample Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+            <!-- Top Context Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-slate-900 tracking-tight">Dashboard Overview</h2>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">Real-time summary of student attendance and course metrics.</p>
+                </div>
+                <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                    <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-600 flex items-center gap-2 shadow-2xs">
+                        <i data-lucide="calendar" class="w-4 h-4 text-brand-600"></i>
+                        <span id="current-date-badge">Today</span>
+                    </div>
+                    <button onclick="switchTab('mark')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl shadow-sm shadow-brand-600/20 flex items-center gap-2 transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Take Attendance</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== SECTION 1: DASHBOARD ==================== -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Summary Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Total Students -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Students</span>
+                            <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <h3 id="stat-total-students" class="text-3xl font-bold text-slate-900">0</h3>
+                            <span class="text-xs font-medium text-slate-500">enrolled</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Across all active departments</p>
+                    </div>
+
+                    <!-- Present Today -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Present Today</span>
+                            <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <h3 id="stat-present-today" class="text-3xl font-bold text-emerald-600">0</h3>
+                            <span id="stat-late-today" class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">0 Late</span>
+                        </div>
+                        <p id="stat-today-date-label" class="text-xs text-slate-400 mt-2">Marked for today's session</p>
+                    </div>
+
+                    <!-- Absent Today -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Absent Today</span>
+                            <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
+                                <i data-lucide="user-x" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <h3 id="stat-absent-today" class="text-3xl font-bold text-rose-600">0</h3>
+                            <span id="stat-unmarked-today" class="text-xs font-medium text-slate-500">0 unmarked</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Requires follow-up if consecutive</p>
+                    </div>
+
+                    <!-- Overall Average Attendance -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Average</span>
+                            <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <h3 id="stat-avg-attendance" class="text-3xl font-bold text-slate-900">0%</h3>
+                            <span id="stat-avg-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Healthy</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+                            <div id="stat-avg-bar" class="bg-brand-600 h-full rounded-full transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Middle Row: Department Breakdown & Attendance Standing -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Department Attendance Breakdown -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Department Attendance Performance</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Cumulative attendance rate grouped by academic course</p>
+                            </div>
+                            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Target: 75%</span>
+                        </div>
+                        <div id="dept-chart-container" class="space-y-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Standing Distribution Card -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Student Standing</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Distribution by attendance threshold</p>
+
+                            <div class="mt-6 space-y-4">
+                                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-800">Good Standing</p>
+                                            <p class="text-xs text-slate-500">75% and above</p>
+                                        </div>
+                                    </div>
+                                    <span id="standing-good-count" class="text-lg font-bold text-emerald-700">0</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-800">Warning Zone</p>
+                                            <p class="text-xs text-slate-500">60% – 74%</p>
+                                        </div>
+                                    </div>
+                                    <span id="standing-warn-count" class="text-lg font-bold text-amber-700">0</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-800">Critical / Low</p>
+                                            <p class="text-xs text-slate-500">Below 60%</p>
+                                        </div>
+                                    </div>
+                                    <span id="standing-low-count" class="text-lg font-bold text-rose-700">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="switchTab('analytics')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                            <span>View Detailed Analytics</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Low Attendance Alerts -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Students Requiring Attention (&lt; 75%)</h3>
+                            <p class="text-xs text-slate-500">Students currently falling below the mandatory 75% attendance benchmark</p>
+                        </div>
+                        <button onclick="exportCSV()" class="self-start sm:self-auto text-xs font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            Export Full Report
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-4">Student</th>
+                                    <th class="py-3 px-4">Roll ID</th>
+                                    <th class="py-3 px-4">Course</th>
+                                    <th class="py-3 px-4">Attended</th>
+                                    <th class="py-3 px-4">Attendance %</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-alerts-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 2: MARK ATTENDANCE ==================== -->
+            <section id="tab-mark" class="tab-content hidden space-y-6">
+                <!-- Controls Toolbar -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Date Selector -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Session Date</label>
+                            <div class="relative">
+                                <input type="date" id="attendance-date" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Department Filter -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Department / Course</label>
+                            <select id="mark-dept-filter" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                                <option value="ALL">All Departments</option>
+                            </select>
+                        </div>
+
+                        <!-- Search Student -->
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Search Student</label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="mark-search-input" placeholder="Search by name or roll number..." class="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Bulk Actions & Live Counter -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Showing: <strong id="mark-showing-count">0</strong></span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">Present: <strong id="mark-present-count">0</strong></span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">Late: <strong id="mark-late-count">0</strong></span>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">Absent: <strong id="mark-absent-count">0</strong></span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="bulkMarkAttendance('Present')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="check-check" class="w-4 h-4"></i>
+                                Mark All Present
+                            </button>
+                            <button onclick="bulkMarkAttendance('Absent')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-2xs transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                Mark All Absent
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Sheet Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-5">Roll ID</th>
+                                    <th class="py-3.5 px-5">Student Details</th>
+                                    <th class="py-3.5 px-5">Course</th>
+                                    <th class="py-3.5 px-5">Overall %</th>
+                                    <th class="py-3.5 px-5 text-right">Attendance Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mark-attendance-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="mark-empty-state" class="hidden py-12 text-center">
+                        <div class="inline-flex p-3 rounded-full bg-slate-100 text-slate-400 mb-3">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">No students match your filter</p>
+                        <p class="text-xs text-slate-500 mt-1">Try clearing your search or registering a new student.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 3: ANALYTICS & PERCENTAGE ==================== -->
+            <section id="tab-analytics" class="tab-content hidden space-y-6">
+                <!-- Filter & Export Bar -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <div class="relative flex-1 max-w-sm">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="analytics-search" placeholder="Filter by student or ID..." class="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        </div>
+                        <select id="analytics-dept-filter" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ALL">All Courses</option>
+                        </select>
+                        <select id="analytics-status-filter" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ALL">All Standings</option>
+                            <option value="GOOD">Good (&ge; 75%)</option>
+                            <option value="WARNING">Warning (60% – 74%)</option>
+                            <option value="LOW">Low (&lt; 60%)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export CSV Report</span>
+                    </button>
+                </div>
+
+                <!-- Analytics Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-5">Student</th>
+                                    <th class="py-3.5 px-5">Roll ID</th>
+                                    <th class="py-3.5 px-5">Department</th>
+                                    <th class="py-3.5 px-5 text-center">Total Classes</th>
+                                    <th class="py-3.5 px-5 text-center">Present</th>
+                                    <th class="py-3.5 px-5 text-center">Late</th>
+                                    <th class="py-3.5 px-5 text-center">Absent</th>
+                                    <th class="py-3.5 px-5">Attendance %</th>
+                                    <th class="py-3.5 px-5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 4: STUDENT REGISTRATION & DIRECTORY ==================== -->
+            <section id="tab-students" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Registration Form -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs sticky top-6">
+                            <div class="flex items-center gap-2.5 mb-5">
+                                <div class="p-2 rounded-xl bg-brand-50 text-brand-600">
+                                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Register Student</h3>
+                                    <p class="text-xs text-slate-500">Add a new student to the roster</p>
+                                </div>
+                            </div>
+
+                            <form id="register-student-form" class="space-y-4" novalidate>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="reg-name" required placeholder="e.g. Aarav Sharma" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Roll Number / Student ID <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="reg-roll" required placeholder="e.g. CS-2026-011" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Department / Course <span class="text-rose-500">*</span></label>
+                                    <select id="reg-dept" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option value="">Select Department...</option>
+                                        <option value="Computer Science">Computer Science</option>
+                                        <option value="Electronics & Comm.">Electronics & Comm.</option>
+                                        <option value="Mechanical Eng.">Mechanical Eng.</option>
+                                        <option value="Business Admin.">Business Admin.</option>
+                                        <option value="Data Science">Data Science</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email / Contact <span class="text-rose-500">*</span></label>
+                                    <input type="email" id="reg-email" required placeholder="e.g. aarav.s@university.edu" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+
+                                <p id="reg-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-100"></p>
+
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Enroll Student</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Registered Students Directory -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Enrolled Students (<span id="directory-total-count">0</span>)</h3>
+                                    <p class="text-xs text-slate-500">Manage student profiles and enrollment records</p>
+                                </div>
+                                <div class="relative w-full sm:w-64">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="directory-search" placeholder="Search directory..." class="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                            <th class="py-3 px-5">Student</th>
+                                            <th class="py-3 px-5">Roll ID</th>
+                                            <th class="py-3 px-5">Department</th>
+                                            <th class="py-3 px-5 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="directory-tbody" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Custom Confirmation Modal (No native confirm/alert used) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-wrap" class="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">Are you sure you want to proceed?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
